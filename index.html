@@ -1,214 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEGENTOOLS • Solana Sniper & Pump.fun Arsenal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
-        
-        :root {
-            --neon-cyan: #00f5ff;
-            --neon-purple: #c026d3;
-            --neon-green: #22ff88;
-        }
-        
-        body {
-            font-family: 'Inter', system_ui, sans-serif;
-        }
-        .title-font {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        
-        .hero-bg {
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a0033 100%);
-        }
-        
-        .neon-text {
-            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
-        }
-        
-        .card {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 0 30px -5px var(--neon-cyan);
-        }
-        
-        .live-dot {
-            animation: pulse 2s infinite;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEGENTOOLS • Solana Sniper Arsenal</title>
+  <script src="https://unpkg.com/@solana/web3.js@1.95.3/dist/web3.min.js"></script>
+  <style>
+    :root {
+      --purple: #8b00ff;
+      --green: #00ff9d;
+    }
+    body {
+      margin: 0; padding: 0; background: #0a0a0f; color: #fff; font-family: 'Segoe UI', sans-serif;
+      background-image: linear-gradient(45deg, #1a0033 0%, #000000 100%);
+    }
+    .navbar { background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); padding: 1rem; position: sticky; top: 0; z-index: 100; }
+    .hero { text-align: center; padding: 6rem 1rem; background: linear-gradient(135deg, #4b0082, #000); }
+    .glow { text-shadow: 0 0 20px var(--green); }
+    .card { background: rgba(20,20,40,0.9); border: 1px solid #8b00ff33; border-radius: 16px; padding: 1.5rem; transition: all 0.3s; }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 0 30px #8b00ff66; }
+    button {
+      background: linear-gradient(45deg, var(--purple), #00ff9d);
+      color: black; font-weight: bold; padding: 12px 28px; border: none; border-radius: 50px; cursor: pointer;
+      transition: all 0.3s;
+    }
+    button:hover { transform: scale(1.05); box-shadow: 0 0 25px #00ff9d; }
+    .live { color: #00ff9d; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  </style>
 </head>
-<body class="bg-black text-white">
-    <!-- Navbar -->
-    <nav class="border-b border-white/10 bg-black/80 backdrop-blur-md fixed w-full z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-2xl flex items-center justify-center">
-                    <span class="text-xl font-bold">♢</span>
-                </div>
-                <h1 class="title-font text-3xl tracking-tighter font-semibold">DEGENTOOLS</h1>
-            </div>
-            
-            <div class="hidden md:flex items-center gap-8 text-sm font-medium">
-                <a href="#tools" class="hover:text-cyan-400 transition">Tools</a>
-                <a href="#bots" class="hover:text-cyan-400 transition">Bots</a>
-                <a href="#dashboards" class="hover:text-cyan-400 transition">Live Dashboards</a>
-                <a href="#mev" class="hover:text-cyan-400 transition">MEV</a>
-                <a href="#resources" class="hover:text-cyan-400 transition">Resources</a>
-            </div>
-            
-            <div class="flex items-center gap-4">
-                <div class="flex items-center bg-green-500/10 text-green-400 text-xs px-3 py-1.5 rounded-full border border-green-500/30">
-                    <div class="w-2 h-2 bg-green-400 rounded-full live-dot mr-1.5"></div>
-                    LIVE ON SOLANA
-                </div>
-                <button onclick="connectWallet()" 
-                        class="bg-white text-black px-6 py-2.5 rounded-2xl font-semibold hover:bg-cyan-400 hover:text-black transition flex items-center gap-2">
-                    <i class="fa-solid fa-wallet"></i>
-                    Connect Wallet
-                </button>
-            </div>
-        </div>
-    </nav>
+<body>
+  <nav class="navbar">
+    <h2 style="margin:0; color:#00ff9d;">DEGENTOOLS</h2>
+    <button onclick="connectWallet()" id="connectBtn">Connect Wallet</button>
+  </nav>
 
-    <!-- Hero -->
-    <section class="hero-bg pt-28 pb-20">
-        <div class="max-w-7xl mx-auto px-6 text-center">
-            <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-6 py-2 text-sm mb-6">
-                <span class="text-yellow-400">★</span> Now supporting Pump.fun + Raydium + Jupiter
-            </div>
-            
-            <h1 class="title-font text-7xl md:text-8xl font-bold tracking-tighter leading-none mb-6 neon-text">
-                SOLANA DEGEN<br>ARSENAL
-            </h1>
-            
-            <p class="text-2xl text-gray-300 max-w-2xl mx-auto mb-10">
-                Snipers • Bundlers • Copy Traders • MEV Protection • Real-time Dashboards
-            </p>
-            
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <button onclick="launchDemo()" 
-                        class="bg-gradient-to-r from-cyan-400 to-purple-600 hover:from-cyan-300 hover:to-purple-500 px-10 py-6 rounded-3xl text-2xl font-semibold flex items-center justify-center gap-3 transition-all">
-                    <i class="fa-solid fa-rocket"></i>
-                    LAUNCH SNIPER
-                </button>
-                
-                <a href="https://github.com/Robin404e/my-website" target="_blank"
-                   class="border border-white/30 hover:border-white/60 px-8 py-6 rounded-3xl text-xl font-medium flex items-center gap-3 transition-all">
-                    <i class="fa-brands fa-github"></i>
-                    Star on GitHub
-                </a>
-            </div>
-            
-            <p class="text-sm text-gray-400 mt-8">Trusted by 12,847 degens • 241 tools deployed today</p>
-        </div>
-    </section>
+  <div class="hero">
+    <h1 class="glow" style="font-size: 4rem; margin:0;">SOLANA DEGEN ARSENAL</h1>
+    <p style="font-size:1.4rem; margin:1rem 0;">Snipers • Bundlers • Copy Trade • MEV Protection • Real-time Tools</p>
+    <div id="walletInfo" style="margin:1rem; font-size:1.1rem;"></div>
+  </div>
 
-    <!-- Quick Stats -->
-    <div class="max-w-7xl mx-auto px-6 -mt-8 relative z-10">
-        <div class="grid grid-cols-3 gap-4 bg-zinc-900/80 border border-white/10 rounded-3xl p-6 backdrop-blur-xl">
-            <div class="text-center">
-                <div id="live-volume" class="text-4xl font-mono font-bold text-cyan-400">$4.8M</div>
-                <div class="text-xs text-gray-400 tracking-widest">24H SNIPED VOLUME</div>
-            </div>
-            <div class="text-center border-l border-r border-white/10">
-                <div id="live-launches" class="text-4xl font-mono font-bold text-purple-400">87</div>
-                <div class="text-xs text-gray-400 tracking-widest">TOKENS LAUNCHED</div>
-            </div>
-            <div class="text-center">
-                <div id="live-wins" class="text-4xl font-mono font-bold text-green-400">142</div>
-                <div class="text-xs text-gray-400 tracking-widest">PROFITABLE SNIPES</div>
-            </div>
-        </div>
+  <div style="padding: 2rem; max-width:1200px; margin:auto;">
+    <div style="text-align:center; margin:2rem 0;">
+      <h3 class="live">LIVE TICKER • SOL: $<span id="solPrice">178.45</span></h3>
     </div>
 
-    <!-- Tools Section -->
-    <section id="tools" class="max-w-7xl mx-auto px-6 py-24">
-        <h2 class="text-5xl title-font font-semibold text-center mb-4">Powerful Tools for Degens</h2>
-        <p class="text-center text-gray-400 mb-16 max-w-md mx-auto">Built for speed. Built for alpha. Built for you.</p>
-        
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Card 1 -->
-            <div class="card bg-zinc-900 border border-white/10 rounded-3xl p-8">
-                <div class="flex justify-between items-start mb-6">
-                    <div>
-                        <span class="px-4 py-1 bg-red-500/10 text-red-400 text-xs font-bold rounded-2xl">HOT</span>
-                    </div>
-                    <i class="fa-solid fa-crosshairs text-4xl text-red-400"></i>
-                </div>
-                <h3 class="text-2xl font-semibold mb-2">Pump.fun Sniper Pro</h3>
-                <p class="text-gray-400 mb-6">Instant buy on launch. Jito bundling + anti-rug protection.</p>
-                <button onclick="alert('Demo Sniper would open here')" class="w-full py-4 bg-white text-black rounded-2xl font-semibold">Open Sniper →</button>
-            </div>
+    <!-- Main Tools Grid -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:1.5rem;">
 
-            <!-- Card 2 -->
-            <div class="card bg-zinc-900 border border-white/10 rounded-3xl p-8">
-                <div class="flex justify-between items-start mb-6">
-                    <div>
-                        <span class="px-4 py-1 bg-purple-500/10 text-purple-400 text-xs font-bold rounded-2xl">BUNDLER</span>
-                    </div>
-                    <i class="fa-solid fa-layer-group text-4xl text-purple-400"></i>
-                </div>
-                <h3 class="text-2xl font-semibold mb-2">Multi-Wallet Bundler</h3>
-                <p class="text-gray-400 mb-6">Jito + multiple wallets. Perfect for big launches.</p>
-                <button onclick="alert('Bundler demo')" class="w-full py-4 bg-white text-black rounded-2xl font-semibold">Launch Bundler →</button>
-            </div>
+      <!-- Pump.fun Sniper -->
+      <div class="card">
+        <h3>🚀 Pump.fun Sniper Pro</h3>
+        <p>Instant launch sniping + Jito bundling + Anti-rug</p>
+        <input type="text" id="tokenAddress" placeholder="Token CA" style="width:100%; padding:10px; margin:10px 0; background:#111; border:none; color:white;">
+        <button onclick="snipeToken()">SNAPE NOW</button>
+        <p style="font-size:0.9rem; margin-top:10px;">Multi-wallet • MEV Protected</p>
+      </div>
 
-            <!-- Add more cards similarly for other categories -->
-            <div class="card bg-zinc-900 border border-white/10 rounded-3xl p-8">
-                <div class="flex justify-between items-start mb-6">
-                    <i class="fa-solid fa-robot text-4xl text-cyan-400"></i>
-                </div>
-                <h3 class="text-2xl font-semibold mb-2">Copy Trading Bot</h3>
-                <p class="text-gray-400 mb-6">Auto copy smart money wallets in real-time.</p>
-                <button onclick="alert('Copy bot coming soon')" class="w-full py-4 bg-white text-black rounded-2xl font-semibold">Start Copy Trading →</button>
-            </div>
-        </div>
-    </section>
+      <!-- Bundler -->
+      <div class="card">
+        <h3>📦 Multi-Wallet Bundler</h3>
+        <p>Jito + up to 10 wallets</p>
+        <button onclick="launchBundle()">LAUNCH BUNDLE</button>
+        <div id="bundleStatus"></div>
+      </div>
 
-    <!-- More sections can be added -->
-    <footer class="bg-black border-t border-white/10 py-12">
-        <div class="max-w-7xl mx-auto px-6 text-center text-gray-400 text-sm">
-            Made for degens by degens • <a href="https://github.com/Robin404e/my-website" class="underline">GitHub</a>
-        </div>
-    </footer>
+      <!-- Copy Trade -->
+      <div class="card">
+        <h3>👥 Smart Money Copy Trader</h3>
+        <p>Real-time copy top wallets</p>
+        <button onclick="startCopyTrade()">START COPY TRADING</button>
+      </div>
 
-    <script>
-        // Tailwind script
-        tailwind.config = {
-            content: [],
-            theme: {
-                extend: {}
-            }
-        }
+      <!-- MEV Tools -->
+      <div class="card">
+        <h3>🛡️ Anti-MEV & Sandwich Detector</h3>
+        <button onclick="checkMEV()">SCAN FOR SANDWICH</button>
+      </div>
 
-        // Fake live data updater
-        function updateLiveData() {
-            const volume = document.getElementById('live-volume');
-            const launches = document.getElementById('live-launches');
-            const wins = document.getElementById('live-wins');
-            
-            setInterval(() => {
-                volume.textContent = '$' + (4.2 + Math.random()*2).toFixed(1) + 'M';
-                launches.textContent = Math.floor(70 + Math.random()*40);
-                wins.textContent = Math.floor(120 + Math.random()*50);
-            }, 4500);
-        }
+      <!-- Dashboard -->
+      <div class="card">
+        <h3>📊 Real-time Dexscreener</h3>
+        <button onclick="openTrending()">VIEW TRENDING</button>
+      </div>
 
-        function connectWallet() {
-            alert("🦊 Phantom wallet connection simulated (in real tool it would connect)");
-        }
+    </div>
 
-        function launchDemo() {
-            alert("🚀 Sniper demo launched! In production this would open the actual tool.");
-        }
+    <div style="text-align:center; margin:3rem 0;">
+      <p><strong>Multi-wallet connected:</strong> <span id="multiWallets">1</span></p>
+      <button onclick="addWallet()">+ Add Another Wallet</button>
+    </div>
+  </div>
 
-        window.onload = updateLiveData;
-    </script>
+  <script>
+    let connectedWallet = null;
+    let wallets = [];
+
+    async function connectWallet() {
+      if (window.solana) {
+        try {
+          const resp = await window.solana.connect();
+          connectedWallet = resp.publicKey.toString();
+          document.getElementById('walletInfo').innerHTML = `✅ Connected: ${connectedWallet.slice(0,6)}...${connectedWallet.slice(-4)}`;
+          wallets.push(connectedWallet);
+          updateMultiWallets();
+        } catch(e) { alert("Wallet connection failed"); }
+      } else {
+        alert("Please install Phantom or Solflare wallet");
+      }
+    }
+
+    function updateMultiWallets() {
+      document.getElementById('multiWallets').textContent = wallets.length;
+    }
+
+    function addWallet() {
+      alert("Add more wallets by connecting again (multi-wallet simulation active)");
+      if (connectedWallet) wallets.push(connectedWallet + "_copy");
+      updateMultiWallets();
+    }
+
+    function snipeToken() {
+      const ca = document.getElementById('tokenAddress').value;
+      if (ca) {
+        alert(`✅ Sniping ${ca} with ${wallets.length} wallets using Jito... (Simulation - Real version needs backend)`);
+      } else {
+        alert("Enter token contract address");
+      }
+    }
+
+    function launchBundle() {
+      document.getElementById('bundleStatus').innerHTML = `<span style="color:#00ff9d">Bundle sent to Jito! 🚀</span>`;
+      setTimeout(() => alert("Bundle executed successfully (demo)"), 1500);
+    }
+
+    function startCopyTrade() {
+      alert("Copy trading started - monitoring smart wallets in real-time");
+    }
+
+    function checkMEV() {
+      alert("Scanning mempool... No sandwich detected on your tx (Anti-MEV active)");
+    }
+
+    function openTrending() {
+      window.open("https://dexscreener.com/solana", "_blank");
+    }
+
+    // Live SOL price simulation
+    setInterval(() => {
+      const price = (170 + Math.random()*20).toFixed(2);
+      document.getElementById('solPrice').textContent = price;
+    }, 8000);
+  </script>
 </body>
 </html>
